@@ -59,9 +59,9 @@ function Hud.Build(): ScreenGui
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 	-- Tickets (top centre)
-	local tickets = pill(screen, "Tickets", UDim2.new(0.3, 0, 0, 52), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0), C.Gold)
-	Gui.new("UISizeConstraint", { MinSize = Vector2.new(190, 44), MaxSize = Vector2.new(320, 60), Parent = tickets })
-	Gui.label({ Name = "Icon", Text = "TIX", Size = UDim2.new(0, 46, 0.7, 0), Position = UDim2.new(0, 8, 0.15, 0), TextColor3 = C.DarkBrown, Parent = tickets })
+	local tickets = pill(screen, "Tickets", UDim2.new(0.24, 0, 0, 50), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0), C.Gold)
+	Gui.new("UISizeConstraint", { MinSize = Vector2.new(180, 44), MaxSize = Vector2.new(280, 56), Parent = tickets })
+	Gui.label({ Name = "Icon", Text = "TIX", Size = UDim2.new(0, 42, 0.56, 0), Position = UDim2.new(0, 10, 0.22, 0), TextColor3 = C.DarkBrown, MaxTextSize = 22, Parent = tickets })
 	ticketsLabel = Gui.label({ Name = "Amount", Text = "0", Size = UDim2.new(1, -64, 0.62, 0), Position = UDim2.new(0, 56, 0.06, 0), TextXAlignment = Enum.TextXAlignment.Left, Parent = tickets })
 	Gui.textStroke(ticketsLabel, 2)
 	incomeLabel = Gui.label({ Name = "Income", Text = "+0 / sec", Size = UDim2.new(1, -64, 0.32, 0), Position = UDim2.new(0, 56, 0.64, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.DarkBrown, Parent = tickets })
@@ -78,13 +78,14 @@ function Hud.Build(): ScreenGui
 	Gui.textStroke(finderLabel, 1.5)
 
 	-- Side menu (left middle)
-	local menu = Gui.new("Frame", { Name = "Menu", Size = UDim2.fromOffset(96, 330), Position = UDim2.new(0, 10, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundTransparency = 1, Parent = screen })
-	Gui.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
+	local menu = Gui.new("Frame", { Name = "Menu", Size = UDim2.new(0, 92, 1, -200), Position = UDim2.new(0, 10, 0, 128), BackgroundTransparency = 1, Parent = screen })
+	Gui.new("UISizeConstraint", { MaxSize = Vector2.new(92, 300), Parent = menu })
+	Gui.new("UIListLayout", { Padding = UDim.new(0.025, 0), SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
 	local items = {
 		{ "Museum", C.Teal }, { "Shop", C.Orange }, { "Odds", C.Blue }, { "Store", C.Green }, { "Moley", C.Purple },
 	}
 	for i, item in items do
-		Gui.button({ Name = item[1], Text = item[1], Size = UDim2.fromOffset(96, 56), Color = item[2], LayoutOrder = i, Parent = menu }, function()
+		Gui.button({ Name = item[1], Text = item[1], Size = UDim2.new(1, 0, 0.18, 0), Color = item[2], LayoutOrder = i, MaxTextSize = 26, Parent = menu }, function()
 			Hud.OnMenu(item[1])
 		end)
 	end
@@ -127,7 +128,7 @@ function Hud.Build(): ScreenGui
 	Gui.new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = toastList })
 
 	-- Onboarding tip (bottom centre)
-	local tip = pill(screen, "Tip", UDim2.new(0.46, 0, 0, 44), UDim2.new(0.5, 0, 1, -16), Vector2.new(0.5, 1), C.Cream)
+	local tip = pill(screen, "Tip", UDim2.new(0.46, 0, 0, 40), UDim2.new(0.5, 0, 1, -84), Vector2.new(0.5, 1), C.Cream)
 	Gui.new("UISizeConstraint", { MinSize = Vector2.new(220, 36), MaxSize = Vector2.new(560, 50), Parent = tip })
 	tipLabel = Gui.label({ Name = "Text", Text = "", Size = UDim2.new(1, -16, 1, -8), Position = UDim2.fromOffset(8, 4), TextColor3 = C.DarkBrown, Parent = tip })
 

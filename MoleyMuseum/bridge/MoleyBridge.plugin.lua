@@ -56,8 +56,19 @@ if ctx == "edit" then
 	end
 end
 
--- Forward Output lines in batches
+-- Forward Output lines in batches. In Play contexts, first send what was printed before this
+-- plugin started (game scripts usually print their startup lines before plugins run).
 local pending = {}
+if ctx ~= "edit" then
+	local okHistory, history = pcall(function()
+		return LogService:GetLogHistory()
+	end)
+	if okHistory then
+		for _, entry in history do
+			table.insert(pending, { msg = entry.message, type = entry.messageType.Name })
+		end
+	end
+end
 LogService.MessageOut:Connect(function(message, messageType)
 	if enabled and #pending < 2000 then
 		table.insert(pending, { msg = message, type = messageType.Name })
@@ -90,11 +101,26 @@ end
 
 local function runCommand(cmd)
 	local result = { id = cmd.id, ok = false }
-	if type(loadstring) ~= "function" then
-		result.error = "loadstring is not available to plugins in this Studio version"
-		return result
+	local fn, compileErr
+	local hasLoadstring = pcall(function()
+		fn, compileErr = loadstring(cmd.code, "=" .. (cmd.name or "chunk"))
+	end)
+	if not hasLoadstring then
+		-- Play mode has no loadstring: compile through a throwaway ModuleScript instead.
+		local okModule, moduleResult = pcall(function()
+			local m = Instance.new("ModuleScript")
+			m.Name = "MoleyBridgeChunk"
+			m.Source = "return function(...)\n" .. cmd.code .. "\nend"
+			local f = require(m)
+			m:Destroy()
+			return f
+		end)
+		if okModule then
+			fn = moduleResult
+		else
+			compileErr = moduleResult
+		end
 	end
-	local fn, compileErr = loadstring(cmd.code, "=" .. (cmd.name or "chunk"))
 	if not fn then
 		result.error = "compile error: " .. tostring(compileErr)
 		return result

@@ -92,4 +92,9 @@ for _, p in Players:GetPlayers() do
 end
 DataService.StartAutosave()
 
+require(script.TestHook).Init({
+	DigService = DigService, InventoryService = InventoryService, DataService = DataService,
+	IncomeService = IncomeService, CaveInService = CaveInService, PlotService = PlotService,
+})
+
 print("[MoleyMuseum] server ready")
