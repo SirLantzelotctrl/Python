@@ -9,6 +9,7 @@ Stop:   python bridge.py stop
 """
 import json
 import os
+import socket
 import secrets
 import threading
 import time
@@ -139,8 +140,27 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
 
+class ThreadingHTTPServerV6(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
 if __name__ == "__main__":
+    # Studio refuses IP literals like 127.0.0.1, so the plugin uses "localhost", which can resolve
+    # to either loopback address. Listen on both (loopback only, never the network).
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     httpd.daemon_threads = True
-    print(f"Moley Bridge listening on http://127.0.0.1:{PORT}")
+    try:
+        httpd6 = ThreadingHTTPServerV6(("::1", PORT), Handler)
+        httpd6.daemon_threads = True
+        threading.Thread(target=httpd6.serve_forever, daemon=True).start()
+        original_shutdown = httpd.shutdown
+
+        def shutdown_both():
+            httpd6.shutdown()
+            original_shutdown()
+
+        httpd.shutdown = shutdown_both
+    except OSError:
+        pass
+    print(f"Moley Bridge listening on http://localhost:{PORT}")
     httpd.serve_forever()

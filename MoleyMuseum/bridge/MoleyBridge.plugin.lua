@@ -1,6 +1,6 @@
 --[[
 	Moley Bridge - Roblox Studio plugin
-	Connects Studio to the Moley Bridge server on this computer (http://127.0.0.1:47800) so a
+	Connects Studio to the Moley Bridge server on this computer (http://localhost:47800) so a
 	coding agent can run Luau in the open place, start Play tests and read the Output.
 
 	- Talks to 127.0.0.1 only, and every request carries a secret token.
@@ -13,7 +13,7 @@ local LogService = game:GetService("LogService")
 local RunService = game:GetService("RunService")
 local StudioTestService = game:GetService("StudioTestService")
 
-local BASE = "http://127.0.0.1:47800"
+local BASE = "http://localhost:47800" -- Studio blocks IP literals such as 127.0.0.1
 local TOKEN = "__MOLEY_BRIDGE_TOKEN__"
 local SETTING = "MoleyBridgeEnabled"
 
@@ -114,8 +114,12 @@ local function runCommand(cmd)
 end
 
 -- Command loop (long-poll)
+if ctx == "edit" then
+	print("[MoleyBridge] loaded (" .. (enabled and "ON" or "OFF") .. "), connecting to " .. BASE .. " ... if Studio asks to allow HTTP requests to localhost, click Allow")
+end
 task.spawn(function()
 	local connected = false
+	local failures = 0
 	while running do
 		if not enabled then
 			task.wait(1)
@@ -135,8 +139,9 @@ task.spawn(function()
 					end)
 				end
 			else
-				if connected and ctx == "edit" then
-					warn("[MoleyBridge] lost connection: " .. tostring(data))
+				failures += 1
+				if ctx == "edit" and (connected or failures == 1 or failures % 20 == 0) then
+					warn("[MoleyBridge] cannot reach the bridge server: " .. tostring(data))
 				end
 				connected = false
 				task.wait(3)
